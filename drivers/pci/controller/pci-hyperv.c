@@ -2391,6 +2391,7 @@ static void hv_pci_register_priv_mmio(struct hv_pcibus_device *hbus,
 	hbus->priv_mmio_ranges[count].base = base;
 	hbus->priv_mmio_ranges[count].size = size;
 	hbus->priv_mmio_count++;
+	pr_info("cdx: added priv: base=0x%llx, size=0x%llx, encrypt_iomen=%pR\n", base, size, &encrypted_iomem_resource);
 }
 
 static void hv_pci_unregister_priv_mmio(struct hv_pcibus_device *hbus)
@@ -2403,6 +2404,7 @@ static void hv_pci_unregister_priv_mmio(struct hv_pcibus_device *hbus)
 		size = hbus->priv_mmio_ranges[i].size;
 
 		__release_region(&encrypted_iomem_resource, base, size);
+		pr_info("cdx: remove priv: base=0x%llx, size=0x%llx, encrypt_iomen=%pR\n", base, size, &encrypted_iomem_resource);
 
 	}
 
@@ -2800,6 +2802,10 @@ static int hv_pci_query_isolated_resources(struct hv_pci_dev *hpdev)
 
 	devfn = wslot_to_devfn(hpdev->desc.win_slot.slot);
 	hbus->dma_isolation[devfn] = comp.dma_isolation;
+	printk("cdx: dma_isolation=%d\n", comp.dma_isolation);
+
+	for (i = 0; i < PCI_STD_NUM_BARS; i++)
+		printk("cdx: MMIO: BAR %d = %d\n", i, hpdev->desc.bar_isolation[i]);
 	return 0;
 }
 

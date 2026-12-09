@@ -55,6 +55,7 @@ static void *hv_dma_alloc(struct device *dev, size_t size,
 
 	*dma_handle = dma_addr_encrypted(__phys_to_dma(dev, phys));
 	memset(ret, 0, size);
+	dev_info(dev, "cdx: using priv mem for DMA: size=0x%lx\n", size);
 
 	return ret;
 }
