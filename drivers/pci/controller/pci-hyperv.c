@@ -2378,12 +2378,13 @@ static void hv_pci_register_priv_mmio(struct hv_pcibus_device *hbus,
 				      u64 base, u64 size)
 {
 	unsigned int count = hbus->priv_mmio_count;
-	int ret;
+	struct resource *res;
 
-	ret = hv_register_private_mmio_range(base, size);
-	if (ret) {
-		dev_err(&hbus->hdev->device,
-			"Failed to register private MMIO: %d\n", ret);
+	res = __request_region(&encrypted_iomem_resource, base, size,
+			       "encrypted_iomem", 0);
+	if (!res) {
+		pr_err("Private MMIO conflict at 0x%llx (size 0x%llx)\n",
+		       base, size);
 		return;
 	}
 
@@ -2396,16 +2397,13 @@ static void hv_pci_unregister_priv_mmio(struct hv_pcibus_device *hbus)
 {
 	unsigned int i, count = hbus->priv_mmio_count;
 	u64 base, size;
-	int ret;
 
 	for (i = 0; i < count; i++) {
 		base = hbus->priv_mmio_ranges[i].base;
 		size = hbus->priv_mmio_ranges[i].size;
 
-		ret = hv_unregister_private_mmio_range(base, size);
-		if (ret)
-			dev_err(&hbus->hdev->device,
-				"Failed to unregister private MMIO: %d\n", ret);
+		__release_region(&encrypted_iomem_resource, base, size);
+
 	}
 
 	hbus->priv_mmio_count = 0;
